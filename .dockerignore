@@ -1,0 +1,17 @@
+.git/
+.gitignore
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+data/
+notebooks/
+scripts/
+report/
+models/smoke.keras
+results/confusion_matrix.png
+results/learning_curves.png
+results/samples.png
+.vscode/
+.ipynb_checkpoints/

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wafer-Map Defect Classifier</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <svg id="circuit-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g data-layer="traces">
+      <path d="M 0 130 H 220 L 270 180 H 540 L 580 140 H 880" />
+      <path d="M 1440 210 H 1160 L 1100 270 H 860 L 820 310 V 490" />
+      <path d="M 0 680 H 240 L 290 630 H 560 L 610 680 H 920" />
+      <path d="M 1440 720 H 1180 L 1120 660 H 890 L 840 710 V 900" />
+    </g>
+    <g data-layer="pulses">
+      <path d="M 0 130 H 220 L 270 180 H 540 L 580 140 H 880" />
+      <path d="M 1440 210 H 1160 L 1100 270 H 860 L 820 310 V 490" style="animation-delay: -2.2s" />
+      <path d="M 0 680 H 240 L 290 630 H 560 L 610 680 H 920" style="animation-delay: -4.4s" />
+      <path d="M 1440 720 H 1180 L 1120 660 H 890 L 840 710 V 900" style="animation-delay: -1.3s" />
+    </g>
+    <g data-layer="pads">
+      <circle cx="270" cy="180" r="4" />
+      <circle cx="580" cy="140" r="4" />
+      <circle cx="1100" cy="270" r="4" />
+      <circle cx="820" cy="490" r="4" />
+      <circle cx="290" cy="630" r="4" />
+      <circle cx="920" cy="680" r="4" />
+      <circle cx="1120" cy="660" r="4" />
+    </g>
+  </svg>
+
+  <div id="app">
+    <header>
+      <div id="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="17" />
+          <rect x="12" y="12" width="16" height="16" rx="2" />
+          <path d="M 15 20 H 25 M 20 15 V 25" />
+        </svg>
+        <div>
+          <small>WM-811K · CNN From Scratch</small>
+          <h1>Wafer-Map Defect Classifier</h1>
+          <p>
+            Upload a wafer-map image (<code>.png</code> / <code>.jpg</code>) or raw <code>.npy</code> grid,
+            or pick a sample below to classify into 8 defect patterns or <code>none</code>.
+          </p>
+        </div>
+      </div>
+      <aside id="model-badge" title="Test macro-F1 across 8 defect classes">
+        Test Defect Macro-F1: <strong>0.824</strong>
+      </aside>
+    </header>
+
+    <main>
+      <section aria-labelledby="input-heading">
+        <h2 id="input-heading">1. Input Wafer Map</h2>
+
+        <label id="dropzone" for="file-input">
+          <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.webp,.npy" hidden />
+          <span id="scan-beam" aria-hidden="true"></span>
+          <strong>Drop a wafer image or <code>.npy</code> here</strong>
+          <span>or click to browse · max 10 MB</span>
+        </label>
+
+        <fieldset id="palette-panel">
+          <legend>Image colour palette</legend>
+          <select id="palette-select" aria-label="Image colour palette">
+            <option value="auto">Auto-detect (default)</option>
+            <option value="custom">Custom palette…</option>
+          </select>
+          <div id="color-pickers">
+            <label>
+              <span>No die</span>
+              <input type="color" id="color-no-die" value="#ffffff" />
+            </label>
+            <label>
+              <span>Good die</span>
+              <input type="color" id="color-good-die" value="#dcdcdc" />
+            </label>
+            <label>
+              <span>Failed die</span>
+              <input type="color" id="color-failed-die" value="#b10010" />
+            </label>
+          </div>
+          <small>Pick a preset to load its colours, or tweak any swatch for a custom palette.</small>
+        </fieldset>
+
+        <div id="samples-bar">
+          <h3>Quick Test Samples</h3>
+          <select id="sample-filter" aria-label="Filter samples by class">
+            <option value="one-per-class">One per class (9)</option>
+            <option value="all">All samples (27)</option>
+          </select>
+        </div>
+        <div id="samples-grid"></div>
+      </section>
+
+      <section aria-labelledby="result-heading">
+        <h2 id="result-heading">2. Inspection Result</h2>
+
+        <div id="error-box" role="alert" hidden></div>
+        <p id="empty-state">
+          Select a sample or upload a wafer map to inspect the extracted 64×64 die grid and class probabilities.
+        </p>
+
+        <div id="results-body" hidden>
+          <div id="prediction-banner">
+            <div>
+              <span>Predicted Class</span>
+              <strong id="pred-class">—</strong>
+            </div>
+            <div>
+              <span>Confidence</span>
+              <strong id="pred-conf">—</strong>
+            </div>
+          </div>
+
+          <p id="shift-note" hidden></p>
+
+          <div id="previews">
+            <figure>
+              <figcaption>Uploaded / Sample Input</figcaption>
+              <div>
+                <img id="input-preview" alt="Uploaded wafer input" />
+                <span id="npy-badge" hidden>Raw .npy grid</span>
+              </div>
+            </figure>
+            <figure>
+              <figcaption>What the CNN Sees (64×64)</figcaption>
+              <div>
+                <img id="model-preview" alt="64x64 extracted die grid" />
+              </div>
+            </figure>
+          </div>
+
+          <ul id="stats-row"></ul>
+
+          <h3>Class Probabilities</h3>
+          <div id="prob-bars"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

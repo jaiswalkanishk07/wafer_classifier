@@ -9,6 +9,7 @@ CLASS_NAMES = ["Center", "Donut", "Edge-Loc", "Edge-Ring", "Loc",
 # colour styles the app understands: [no die, good die, failed die]
 PALETTES = [
     ["paper style (white, salmon, dark red)", [[255, 255, 255], [251, 146, 131], [177, 0, 16]]],
+    ["paper style grey (white, light grey, dark red)", [[255, 255, 255], [220, 220, 220], [177, 0, 16]]],
     ["project plots (purple, teal, yellow)", [[68, 1, 84], [33, 145, 140], [253, 231, 37]]],
 ]
 MAX_COLOUR_ERROR = 45.0
@@ -46,25 +47,29 @@ def to_white_background(image):
     return image.convert("RGB")
 
 
-def image_to_map(image):
+def image_to_map(image, custom_palette=None, palette_name="custom"):
     # picture of one wafer map -> 64x64 map with values 0, 1, 2
     # returns (map, style name, colour error); map is None if no wafer was found
     image = to_white_background(image)
     image.thumbnail((800, 800))
     rgb = np.array(image).astype(np.float32)
 
-    best_error = 1000000.0
-    best_classes = None
-    best_name = ""
-    for item in PALETTES:
-        classes, error = classify_pixels(rgb, item[1])
-        if error < best_error:
-            best_error = error
-            best_classes = classes
-            best_name = item[0]
+    if custom_palette is not None:
+        best_classes, best_error = classify_pixels(rgb, custom_palette)
+        best_name = palette_name
+    else:
+        best_error = 1000000.0
+        best_classes = None
+        best_name = ""
+        for item in PALETTES:
+            classes, error = classify_pixels(rgb, item[1])
+            if error < best_error:
+                best_error = error
+                best_classes = classes
+                best_name = item[0]
 
-    if best_error > MAX_COLOUR_ERROR:
-        return None, best_name, best_error
+        if best_error > MAX_COLOUR_ERROR:
+            return None, best_name, best_error
 
     # keep the biggest connected wafer area (ignores text and borders)
     wafer = ndimage.binary_closing(best_classes != 0, iterations=1)
