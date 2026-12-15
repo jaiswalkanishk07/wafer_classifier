@@ -1,0 +1,12 @@
+{
+  "run": "wafer_cnn",
+  "class_weights": true,
+  "augment_copies": 3,
+  "global_avg_pool": false,
+  "epochs_run": 40,
+  "val_f1_defect_raw": 0.7815957115460803,
+  "val_f1_defect_with_shift": 0.8269592746077754,
+  "none_shift": 4.5,
+  "test_f1_defect_raw": 0.7779699486186834,
+  "test_f1_defect_with_shift": 0.8241596424119554
+}

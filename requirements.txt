@@ -1,0 +1,10 @@
+numpy
+pandas
+scikit-learn
+matplotlib
+tensorflow>=2.15
+pillow
+fastapi
+uvicorn
+python-multipart
+scipy
