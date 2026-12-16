@@ -1,6 +1,6 @@
 # Wafer-Map Defect Classifier
 
-SIC AI Chapter 8 capstone. A CNN built from scratch (TensorFlow/Keras, no pretrained models) that classifies
+A CNN built from scratch (TensorFlow/Keras, no pretrained models) that classifies
 semiconductor wafer maps from the public WM-811K dataset into 8 defect classes
 (Center, Donut, Edge-Loc, Edge-Ring, Loc, Near-full, Random, Scratch) plus "none".
 
